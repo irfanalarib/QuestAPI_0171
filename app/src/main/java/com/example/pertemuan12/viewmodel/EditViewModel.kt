@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pertemuan12.modeldata.DetailSiswa
 import com.example.pertemuan12.modeldata.UIStateSiswa
 import com.example.pertemuan12.modeldata.toUiStateSiswa
 import com.example.pertemuan12.repositori.RepositoryDataSiswa
@@ -26,6 +27,12 @@ class EditViewModel(
         viewModelScope.launch {
             uiStateSiswa = repositoryDataSiswa.getSatuSiswa(idSiswa)
                 .toUiStateSiswa(true)
+        }
+    }
+
+    private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean {
+        return with(uiState) {
+            nama.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
         }
     }
 }
