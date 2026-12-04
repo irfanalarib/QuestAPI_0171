@@ -1,6 +1,7 @@
 ﻿package com.example.pertemuan12.view
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,8 +45,7 @@ import com.example.pertemuan12.viewmodel.StatusUiSiswa
 @Composable
 fun HomeScreen(
     navigateToItemEntry: () -> Unit,
-    // edit 2.1 : tambahkan parameter navigateToItemUpdate
-    // navigateToUpdate: (Int) -> Unit = {},
+    navigateToItemUpdate: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
@@ -74,6 +74,7 @@ fun HomeScreen(
     ) { innerPadding ->
         HomeBody(
             statusUiSiswa = viewModel.listSiswa,
+            onSiswaClick = navigateToItemUpdate,
             retryAction = viewModel::loadSiswa,
             modifier = Modifier
                 .padding(innerPadding)
@@ -85,8 +86,7 @@ fun HomeScreen(
 @Composable
 fun HomeBody(
     statusUiSiswa: StatusUiSiswa,
-    // edit 2.2 : tambahkan parameter onSiswaClick
-    // onSiswaClick: (Int) -> Unit = {},
+    onSiswaClick: (Int) -> Unit = {},
     retryAction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,10 +96,9 @@ fun HomeBody(
     ) {
         when (statusUiSiswa) {
             is StatusUiSiswa.Loading -> LoadingScreen()
-            // edit 2.3 : tambahkan event onSiswaClick
             is StatusUiSiswa.Success -> DaftarSiswa(
                 itemSiswa = statusUiSiswa.siswa,
-                // onSiswaClick = { onSiswaClick(it.id) }
+                onSiswaClick = { onSiswaClick(it.id) }
             )
             is StatusUiSiswa.Error -> ErrorScreen(
                 retryAction = retryAction,
@@ -142,18 +141,16 @@ fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun DaftarSiswa(
     itemSiswa: List<DataSiswa>,
-    // edit 2.4 : tambahkan parameter onSiswaClick
-    // onSiswaClick: (DataSiswa) -> Unit = {},
+    onSiswaClick: (DataSiswa) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(modifier = Modifier) {
+    LazyColumn(modifier = modifier) {
         items(items = itemSiswa, key = { it.id }) { person ->
             ItemSiswa(
                 siswa = person,
                 modifier = Modifier
                     .padding(dimensionResource(id = R.dimen.padding_small))
-                // edit 2.5 : tambahkan event clickable
-                // .clickable { onSiswaClick(person) }
+                    .clickable { onSiswaClick(person) }
             )
         }
     }
