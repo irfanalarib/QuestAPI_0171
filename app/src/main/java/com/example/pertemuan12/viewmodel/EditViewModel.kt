@@ -5,9 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.pertemuan12.modeldata.UIStateSiswa
+import com.example.pertemuan12.modeldata.toUiStateSiswa
 import com.example.pertemuan12.repositori.RepositoryDataSiswa
 import com.example.pertemuan12.uicontroller.route.DestinasiEdit
+import kotlinx.coroutines.launch
 
 class EditViewModel(
     savedStateHandle: SavedStateHandle,
@@ -18,4 +21,11 @@ class EditViewModel(
         private set
 
     private val idSiswa: Int = checkNotNull(savedStateHandle[DestinasiEdit.itemIdArg])
+
+    init {
+        viewModelScope.launch {
+            uiStateSiswa = repositoryDataSiswa.getSatuSiswa(idSiswa)
+                .toUiStateSiswa(true)
+        }
+    }
 }
